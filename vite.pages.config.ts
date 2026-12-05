@@ -20,8 +20,7 @@ function pagesExtras(): Plugin {
         description: "Offline cyber-future platformer.",
         start_url: base,
         scope: base,
-        display: "fullscreen",
-        orientation: "landscape",
+        display: "standalone",
         background_color: "#070910",
         theme_color: "#070910",
         icons: [

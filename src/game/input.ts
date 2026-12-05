@@ -100,7 +100,9 @@ export class Input {
 
   pointerDown(kind: Kind, e: PointerEvent): void {
     e.preventDefault();
-    (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
+    // Capture on the touched element itself. React passes the native event while
+    // `currentTarget` is the React root, and capturing there swallows pointerup.
+    (e.target as Element | null)?.setPointerCapture?.(e.pointerId);
     this.ptrs.set(e.pointerId, {
       kind,
       x: e.clientX,
