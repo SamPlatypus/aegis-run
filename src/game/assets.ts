@@ -33,7 +33,7 @@ function loadImage(url: string): Promise<HTMLImageElement> {
     img.decoding = "async";
     img.onload = () => resolve(img);
     img.onerror = () => reject(new Error(`asset ${url}`));
-    img.src = url;
+    img.src = import.meta.env.BASE_URL + url.replace(/^\//, "");
   });
 }
 

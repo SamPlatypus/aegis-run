@@ -7,3 +7,4 @@ attachments
 *.log
 .DS_Store
 .output
+dist-pages

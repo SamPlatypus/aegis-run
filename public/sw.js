@@ -20,7 +20,9 @@ self.addEventListener("fetch", (event) => {
   if (req.method !== "GET") return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
-  if (url.pathname.startsWith("/api") || url.pathname.startsWith("/__grok")) return;
+  // Scope-relative so it works at "/" and under a subpath like "/aegis-run/".
+  const base = new URL(self.registration.scope).pathname;
+  if (url.pathname.startsWith(base + "api") || url.pathname.startsWith(base + "__grok")) return;
 
   event.respondWith(
     (async () => {
@@ -35,7 +37,7 @@ self.addEventListener("fetch", (event) => {
         const hit = await cache.match(req);
         if (hit) return hit;
         if (req.mode === "navigate") {
-          const home = await cache.match("/");
+          const home = await cache.match(self.registration.scope);
           if (home) return home;
         }
         throw new Error("offline");

@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { loadAssets, type Assets } from "@/game/assets";
+
+const asset = (path: string) => import.meta.env.BASE_URL + path.replace(/^\//, "");
 import { playSfx, resumeAudio, setMuted, unlockAudio } from "@/game/audio";
 import { Input } from "@/game/input";
 import { render, viewOf } from "@/game/render";
@@ -79,7 +81,7 @@ export function AegisGame() {
     };
 
     if (import.meta.env.PROD && "serviceWorker" in navigator) {
-      void navigator.serviceWorker.register("/sw.js").catch(() => undefined);
+      void navigator.serviceWorker.register(asset("/sw.js")).catch(() => undefined);
     }
 
     const canvas = canvasRef.current;
@@ -151,18 +153,18 @@ export function AegisGame() {
         <>
           <div className="hud">
             <div className="hud-coins">
-              <img src="/game/crystal.png" alt="" />
+              <img src={asset("/game/crystal.png")} alt="" />
               <span>{String(snap.coins).padStart(3, "0")}</span>
             </div>
             <div className="relic-row" aria-hidden="true">
-              <img className={snap.relics.vial ? "on" : ""} src="/game/vial.png" alt="" />
-              <img className={snap.relics.dagger ? "on" : ""} src="/game/dagger.png" alt="" />
-              <img className={snap.relics.blade ? "on" : ""} src="/game/blade.png" alt="" />
-              <img className={snap.relics.orb ? "on" : ""} src="/game/orb.png" alt="" />
+              <img className={snap.relics.vial ? "on" : ""} src={asset("/game/vial.png")} alt="" />
+              <img className={snap.relics.dagger ? "on" : ""} src={asset("/game/dagger.png")} alt="" />
+              <img className={snap.relics.blade ? "on" : ""} src={asset("/game/blade.png")} alt="" />
+              <img className={snap.relics.orb ? "on" : ""} src={asset("/game/orb.png")} alt="" />
             </div>
             {playing ? (
               <button type="button" className="pause-btn" aria-label="Pause" onClick={() => { unlockAudio(); pauseGame(); }}>
-                <img src="/game/pause.png" alt="" />
+                <img src={asset("/game/pause.png")} alt="" />
               </button>
             ) : (
               <span />
@@ -266,7 +268,7 @@ export function AegisGame() {
 
       {snap.mode === "title" ? (
         <div className="modal">
-          <img className="hero-portrait" src="/game/hero.png" alt="Armored vanguard with axe and shield" />
+          <img className="hero-portrait" src={asset("/game/hero.png")} alt="Armored vanguard with axe and shield" />
           <section className="panel-frame">
             <p className="kicker">OFFLINE FIELD UNIT</p>
             <h1 className="title">AEGIS RUN</h1>
