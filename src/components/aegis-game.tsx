@@ -47,14 +47,13 @@ export function AegisGame() {
   const assetsRef = useRef<Assets | null>(null);
   const queueRef = useRef<number | "continue" | null>(null);
   const [pad, setPadState] = useState({ left: "false", right: "false", jump: "false" });
-  const mark = (key: "left" | "right" | "jump", on: boolean) => {
-    setPadState((prev) => ({ ...prev, [key]: on ? "true" : "false" }));
-  };
 
   useEffect(() => {
     hydrateSave(localStorage.getItem(readSaveKey()));
     const input = new Input();
     inputRef.current = input;
+    input.onPad = (p) =>
+      setPadState({ left: String(p.left), right: String(p.right), jump: String(p.jump) });
     input.attach();
     let dead = false;
     void loadAssets()
@@ -188,15 +187,12 @@ export function AegisGame() {
           <div
             className="jump-zone"
             onPointerDown={(e) => {
-              mark("jump", true);
               inputRef.current?.pointerDown("jump", e.nativeEvent);
             }}
             onPointerUp={(e) => {
-              mark("jump", false);
               inputRef.current?.pointerUp("jump", e.nativeEvent);
             }}
             onPointerCancel={(e) => {
-              mark("jump", false);
               inputRef.current?.pointerUp("jump", e.nativeEvent);
             }}
           />
@@ -207,15 +203,12 @@ export function AegisGame() {
               aria-label="Left"
               data-on={pad.left}
               onPointerDown={(e) => {
-                mark("left", true);
                 inputRef.current?.pointerDown("left", e.nativeEvent);
               }}
               onPointerUp={(e) => {
-                mark("left", false);
                 inputRef.current?.pointerUp("left", e.nativeEvent);
               }}
               onPointerCancel={(e) => {
-                mark("left", false);
                 inputRef.current?.pointerUp("left", e.nativeEvent);
               }}
             >
@@ -227,15 +220,12 @@ export function AegisGame() {
               aria-label="Right"
               data-on={pad.right}
               onPointerDown={(e) => {
-                mark("right", true);
                 inputRef.current?.pointerDown("right", e.nativeEvent);
               }}
               onPointerUp={(e) => {
-                mark("right", false);
                 inputRef.current?.pointerUp("right", e.nativeEvent);
               }}
               onPointerCancel={(e) => {
-                mark("right", false);
                 inputRef.current?.pointerUp("right", e.nativeEvent);
               }}
             >
@@ -249,15 +239,12 @@ export function AegisGame() {
             aria-label="Jump"
             data-on={pad.jump}
             onPointerDown={(e) => {
-              mark("jump", true);
               inputRef.current?.pointerDown("jump", e.nativeEvent);
             }}
             onPointerUp={(e) => {
-              mark("jump", false);
               inputRef.current?.pointerUp("jump", e.nativeEvent);
             }}
             onPointerCancel={(e) => {
-              mark("jump", false);
               inputRef.current?.pointerUp("jump", e.nativeEvent);
             }}
           >

@@ -1,5 +1,5 @@
 /* Offline cache for AEGIS RUN. Network-first, cache fallback. Registered in production only. */
-const CACHE = "aegis-run-v1";
+const CACHE = "aegis-run-v2";
 
 self.addEventListener("install", (event) => {
   event.waitUntil(self.skipWaiting());
@@ -28,7 +28,8 @@ self.addEventListener("fetch", (event) => {
     (async () => {
       const cache = await caches.open(CACHE);
       try {
-        const fresh = await fetch(req);
+        // Page loads skip the browser's HTTP cache so a new deploy shows up straight away.
+        const fresh = req.mode === "navigate" ? await fetch(req.url, { cache: "no-cache", credentials: "same-origin" }) : await fetch(req);
         if (fresh && fresh.ok && fresh.type === "basic") {
           await cache.put(req, fresh.clone());
         }

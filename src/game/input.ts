@@ -59,6 +59,14 @@ export class Input {
   private right = false;
   private padPause = false;
   puck: { x: number; y: number } | null = null;
+  /** Called whenever a touch control is pressed or released, so the UI can update. */
+  onPad: ((pad: { left: boolean; right: boolean; jump: boolean }) => void) | null = null;
+
+  // Safety net: release a finger wherever it lifts, even if the button never hears it.
+  private onWinUp = (e: PointerEvent) => {
+    if (!this.ptrs.has(e.pointerId)) return;
+    this.release(e.pointerId);
+  };
 
   private onKeyDown = (e: KeyboardEvent) => {
     this.keys.add(e.code);
@@ -77,6 +85,7 @@ export class Input {
     this.touchJump = false;
     this.analogX = 0;
     this.puck = null;
+    this.emitPad();
   };
 
   attach(): void {
@@ -84,6 +93,8 @@ export class Input {
     window.addEventListener("keyup", this.onKeyUp);
     window.addEventListener("blur", this.onBlur);
     document.addEventListener("visibilitychange", this.onBlur);
+    window.addEventListener("pointerup", this.onWinUp, true);
+    window.addEventListener("pointercancel", this.onWinUp, true);
   }
 
   detach(): void {
@@ -91,6 +102,8 @@ export class Input {
     window.removeEventListener("keyup", this.onKeyUp);
     window.removeEventListener("blur", this.onBlur);
     document.removeEventListener("visibilitychange", this.onBlur);
+    window.removeEventListener("pointerup", this.onWinUp, true);
+    window.removeEventListener("pointercancel", this.onWinUp, true);
   }
 
   /** QA probe. Holds these keys until the next call. Pass [] to release. */
@@ -115,6 +128,7 @@ export class Input {
     if (kind === "right") this.right = true;
     if (kind === "jump") this.touchJump = true;
     this.recomputePointers();
+    this.emitPad();
   }
 
   pointerMove(e: PointerEvent): void {
@@ -125,12 +139,21 @@ export class Input {
     this.recomputePointers();
   }
 
-  pointerUp(kind: Kind, e: PointerEvent): void {
-    this.ptrs.delete(e.pointerId);
-    if (kind === "left") this.left = this.any("left");
-    if (kind === "right") this.right = this.any("right");
-    if (kind === "jump") this.touchJump = this.any("jump");
+  pointerUp(_kind: Kind, e: PointerEvent): void {
+    this.release(e.pointerId);
+  }
+
+  private release(id: number): void {
+    this.ptrs.delete(id);
+    this.left = this.any("left");
+    this.right = this.any("right");
+    this.touchJump = this.any("jump");
     this.recomputePointers();
+    this.emitPad();
+  }
+
+  private emitPad(): void {
+    this.onPad?.({ left: this.left, right: this.right, jump: this.touchJump });
   }
 
   private any(kind: Kind): boolean {
